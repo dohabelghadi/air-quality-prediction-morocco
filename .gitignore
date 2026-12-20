@@ -14,6 +14,7 @@ __pycache__/
 *.npz
 data/raw/*
 !data/raw/README.md
+!data/raw/openweather_air_quality.csv
 data/processed/*
 !data/processed/feature_metadata.json
 !data/processed/README.md
