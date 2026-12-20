@@ -1,0 +1,5 @@
+task,features,selected_on_validation,mae,rmse,r2,accuracy,balanced_accuracy,macro_f1
+pm25,weather_only,ridge,3.557827893810996,4.3512663659610284,-0.05722574679803749,,,
+pm25,pollutant_assisted,hist_gradient_boosting,1.3462636831930888,1.8286731068304463,0.8132723861105416,,,
+aqi_group,weather_only,hist_gradient_boosting,,,,0.7442622950819672,0.4534635693357803,0.4219457735247209
+aqi_group,pollutant_assisted,hist_gradient_boosting,,,,0.9975409836065574,0.9848484848484849,0.9917417329015797

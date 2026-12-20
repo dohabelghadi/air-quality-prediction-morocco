@@ -1,0 +1,2 @@
+selected_feature_set,selected_model,train_accuracy,train_balanced_accuracy,train_precision_macro,train_recall_macro,train_f1_macro,train_f1_weighted,train_log_loss,test_accuracy,test_balanced_accuracy,test_precision_macro,test_recall_macro,test_f1_macro,test_f1_weighted,test_log_loss
+pollutant_assisted,GradientBoosting,1.0,1.0,1.0,1.0,1.0,1.0,7.072237838622296e-07,0.9991694352159468,0.9947916666666666,0.999702380952381,0.9947916666666666,0.9972195228989686,0.9991653111614722,0.011822261254521894

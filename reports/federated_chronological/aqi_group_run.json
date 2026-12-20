@@ -1,0 +1,8 @@
+{
+  "source": "private_collected",
+  "client_count": 10,
+  "rounds": 30,
+  "seconds": 4.547290640000028,
+  "protocol": "chronological train+validation / test, centralized shared preprocessing; simulated cities",
+  "rounds_with_10_results_and_0_failures": 30
+}

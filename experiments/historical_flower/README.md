@@ -1,0 +1,1 @@
+Original July 2026 Flower Python sources retained for traceability, not for execution. These files use per-city random splits and shared central preprocessing; legacy AQI class weighting and some reported metric fields were broken. Run the corrected implementation in `federated/` using `scripts/run_flower.py` instead.

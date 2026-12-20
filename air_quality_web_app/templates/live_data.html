@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% set title = "Live Data — AirSense MA" %}
+{% block page_title %}Observation data{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="section-title">
+    <div>
+      <h2>Collect data</h2>
+      <p>Collect one city or all configured cities in the current data mode.</p>
+    </div>
+  </div>
+
+  <form class="inline-form" method="post" action="{{ url_for('collect') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <select name="city">
+      <option value="all">All Moroccan cities</option>
+      {% for city in cities %}
+        <option value="{{ city }}">{{ city }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Collect now</button>
+    <a class="btn btn-ghost" href="{{ url_for('export_history') }}">Download CSV</a>
+  </form>
+
+  {% if mode == "live" and not api_configured %}
+    <div class="notice danger">
+      OpenWeather API key is missing. Create a <code>.env</code> file and set <code>OPENWEATHER_API_KEY</code>.
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="section-title">
+    <div>
+      <h2>Saved observations</h2>
+      <p>The latest 100 observations stored in the database.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap wide">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>City</th>
+          <th>Weather</th>
+          <th>Temp</th>
+          <th>Humidity</th>
+          <th>Wind</th>
+          <th>CO</th>
+          <th>NO2</th>
+          <th>O3</th>
+          <th>PM2.5</th>
+          <th>PM10</th>
+          <th>AQI</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td>{{ row.collected_at }}</td>
+          <td><strong>{{ row.city }}</strong></td>
+          <td>{{ row.weather_description }}</td>
+          <td>{{ row.temperature|fmt }} °C</td>
+          <td>{{ row.humidity|fmt }}%</td>
+          <td>{{ row.wind_speed|fmt }}</td>
+          <td>{{ row.co|fmt }}</td>
+          <td>{{ row.no2|fmt }}</td>
+          <td>{{ row.o3|fmt }}</td>
+          <td>{{ row.pm2_5|fmt }}</td>
+          <td>{{ row.pm10|fmt }}</td>
+          <td><span class="pill">AQI {{ row.api_aqi or "—" }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="12" class="empty-cell">No records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

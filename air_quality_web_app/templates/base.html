@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="atlas">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or "Air Quality Prediction Morocco" }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+<body>
+  <div class="background-layer"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') if g.user else url_for('index') }}">
+        <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Logo">
+        <span>
+          <strong>AirSense MA</strong>
+          <small>Moroccan Air Intelligence</small>
+        </span>
+      </a>
+
+      <nav class="nav">
+        {% if g.user %}
+          <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+          <a href="{{ url_for('historical') }}" class="{% if request.endpoint == 'historical' %}active{% endif %}">Historical Data</a>
+          <a href="{{ url_for('live_data') }}" class="{% if request.endpoint == 'live_data' %}active{% endif %}">Live Data</a>
+          <a href="{{ url_for('predictions') }}" class="{% if request.endpoint == 'predictions' %}active{% endif %}">Predictions</a>
+          <a href="{{ url_for('statistics') }}" class="{% if request.endpoint == 'statistics' %}active{% endif %}">Statistics</a>
+          <a href="{{ url_for('settings') }}" class="{% if request.endpoint == 'settings' %}active{% endif %}">Settings</a>
+        {% endif %}
+        <a href="{{ url_for('about') }}" class="{% if request.endpoint == 'about' %}active{% endif %}">About</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        {% if g.user %}
+          <div class="user-card">
+            <div class="avatar">{{ g.user["full_name"][0]|upper }}</div>
+            <div>
+              <strong>{{ g.user["full_name"] }}</strong>
+              <small>{{ g.user["email"] }}</small>
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost full" type="submit">Logout</button></form>
+        {% else %}
+          <a class="btn btn-primary full" href="{{ url_for('login') }}">Login</a>
+          <a class="btn btn-ghost full" href="{{ url_for('register') }}">Sign up</a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Project Data Evaluation</span>
+          <h1>{% block page_title %}Air Quality Prediction{% endblock %}</h1>
+        </div>
+        <div class="topbar-actions">
+          {% if g.user and request.endpoint != 'historical' %}
+            <form method="post" action="{{ url_for('collect') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="city" value="all">
+              <button class="btn btn-primary" type="submit">{{ "Collect fictional sample" if mode == "demo" else "Collect OpenWeather data" }}</button>
+            </form>
+            <a class="btn btn-ghost" href="{{ url_for('export_history') }}">Export CSV</a>
+          {% endif %}
+          <button class="btn btn-icon" id="themeToggle" type="button" title="Toggle glow">✦</button>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      {% if request.endpoint != 'historical' %}<div class="notice" role="status"><strong>{{ "OFFLINE DEMO • Fictional data and models" if mode == "demo" else "LIVE • OpenWeather data" }}</strong> — Same-time estimation, not a forecast.</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/history.js') }}"></script>
+</body>
+</html>

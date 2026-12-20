@@ -1,0 +1,6 @@
+metric,value
+rows,6020
+columns,26
+n_cities,10
+timestamp_min,2026-05-24 12:00:00+00:00
+timestamp_max,2026-06-21 01:00:00+00:00

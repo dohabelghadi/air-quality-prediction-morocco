@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set title = "Statistics — AirSense MA" %}
+{% block page_title %}Prediction Statistics{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <article class="kpi card">
+    <span>PM2.5 records</span>
+    <strong>{{ pm25_metrics.n }}</strong>
+    <small>Rows with actual + prediction</small>
+  </article>
+  <article class="kpi card">
+    <span>PM2.5 MAE</span>
+    <strong>{{ pm25_metrics.mae|fmt }}</strong>
+    <small>Lower is better</small>
+  </article>
+  <article class="kpi card">
+    <span>PM2.5 RMSE</span>
+    <strong>{{ pm25_metrics.rmse|fmt }}</strong>
+    <small>Penalizes large errors</small>
+  </article>
+  <article class="kpi card">
+    <span>AQI group accuracy</span>
+    <strong>{{ aqi_metrics.accuracy|fmt }}</strong>
+    <small>{{ aqi_metrics.n }} comparable records</small>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Average PM2.5 by city</h2>
+        <p>Historical pollution level from collected observations.</p>
+      </div>
+    </div>
+    {% if per_city %}
+      <canvas
+        class="chart"
+        data-chart="bar"
+        data-labels='{{ per_city|map(attribute="city")|list|tojson }}'
+        data-values='{{ per_city|map(attribute="avg_pm25")|list|tojson }}'
+        data-title="Average PM2.5">
+      </canvas>
+    {% else %}
+      <div class="empty-state">No data available yet.</div>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Average AQI by city</h2>
+        <p>Reference AQI class aggregated by city.</p>
+      </div>
+    </div>
+    {% if per_city %}
+      <canvas
+        class="chart"
+        data-chart="bar"
+        data-labels='{{ per_city|map(attribute="city")|list|tojson }}'
+        data-values='{{ per_city|map(attribute="avg_aqi")|list|tojson }}'
+        data-title="Average AQI">
+      </canvas>
+    {% else %}
+      <div class="empty-state">No data available yet.</div>
+    {% endif %}
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-title">
+    <div>
+      <h2>City-level statistics</h2>
+      <p>Aggregated metrics from saved live data.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>City</th>
+          <th>Records</th>
+          <th>Avg PM2.5</th>
+          <th>Avg AQI</th>
+          <th>Avg temperature</th>
+          <th>Avg humidity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in per_city %}
+        <tr>
+          <td><strong>{{ row.city }}</strong></td>
+          <td>{{ row.n }}</td>
+          <td>{{ row.avg_pm25|fmt }}</td>
+          <td>{{ row.avg_aqi|fmt }}</td>
+          <td>{{ row.avg_temperature|fmt }} °C</td>
+          <td>{{ row.avg_humidity|fmt }}%</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-cell">No city statistics yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

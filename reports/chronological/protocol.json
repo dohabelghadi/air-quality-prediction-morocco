@@ -1,0 +1,8 @@
+{
+  "source": "private_collected",
+  "split": "global distinct UTC timestamps 60/20/20",
+  "rows": 6020,
+  "seed": 42,
+  "aqi_group": "1 / 2 / 3-5",
+  "selection": "per task and feature set; min validation RMSE or max validation macro F1; refit train+validation"
+}

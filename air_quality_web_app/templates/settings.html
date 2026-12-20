@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% set title = "Settings — AirSense MA" %}
+{% block page_title %}Settings{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Application configuration</h2>
+        <p>Current local setup status.</p>
+      </div>
+    </div>
+    <div class="status-list">
+      <div><span>OpenWeather API (live only)</span><strong class="{{ 'ok' if api_configured else 'bad' }}">{{ "Configured" if api_configured else "Missing" }}</strong></div>
+      <div><span>Database</span><strong>{{ db_path }}</strong></div>
+      <div><span>PM2.5 model</span><strong class="{{ 'ok' if model_status.pm25_available else 'warn' }}">{{ model_status.pm25_model_path or "Not found" }}</strong></div>
+      <div><span>AQI model</span><strong class="{{ 'ok' if model_status.aqi_available else 'warn' }}">{{ model_status.aqi_model_path or "Not found" }}</strong></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Configured cities</h2>
+        <p>Default Moroccan cities used for collection.</p>
+      </div>
+    </div>
+    <div class="city-chip-list">
+      {% for city, coords in cities.items() %}
+        <span class="city-chip">{{ city }} <small>{{ coords.lat }}, {{ coords.lon }}</small></span>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <h2>How to connect your trained model</h2>
+  <p>
+    For live mode, train locally with scripts/benchmark.py and --models models. Use only trusted model files. The app automatically tries to load
+    <code>best_pm25_regression_model.joblib</code> and <code>best_aqi_classification_model.joblib</code>.
+  </p>
+  <pre><code>models/
+├── best_pm25_regression_model.joblib
+└── best_aqi_classification_model.joblib</code></pre>
+</section>
+{% endblock %}

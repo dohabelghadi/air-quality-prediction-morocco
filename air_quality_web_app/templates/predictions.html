@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% set title = "Predictions — AirSense MA" %}
+{% block page_title %}Prediction Center{% endblock %}
+
+{% block content %}
+<section class="grid-2">
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Run a same-time estimate</h2>
+        <p>Select a city to estimate PM2.5 and grouped AQI from same-time features. Not a future forecast.</p>
+      </div>
+    </div>
+    <form class="inline-form" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <select name="city" required>
+        {% for city in cities %}
+          <option value="{{ city }}">{{ city }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-primary" type="submit">Predict and save</button>
+    </form>
+  </article>
+
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>Model availability</h2>
+        <p>The app checks the models folder automatically.</p>
+      </div>
+    </div>
+    <div class="status-list">
+      <div><span>PM2.5 regression</span><strong class="{{ 'ok' if model_status.pm25_available else 'warn' }}">{{ model_status.pm25_model_path or "Missing" }}</strong></div>
+      <div><span>AQI classification</span><strong class="{{ 'ok' if model_status.aqi_available else 'warn' }}">{{ model_status.aqi_model_path or "Missing" }}</strong></div>
+    </div>
+  </article>
+</section>
+
+{% if live_prediction %}
+<section class="card glow">
+  <div class="section-title">
+    <div>
+      <h2>Latest prediction — {{ live_prediction.city }}</h2>
+      <p>Reference values and model output. AQI groups: 1, 2, 3–5 (encoded as 3).</p>
+    </div>
+  </div>
+  <div class="kpi-grid compact">
+    <div class="kpi mini"><span>Actual PM2.5</span><strong>{{ live_prediction.pm2_5|fmt }}</strong></div>
+    <div class="kpi mini"><span>Predicted PM2.5</span><strong>{{ live_prediction.predicted_pm25|fmt }}</strong><small>{{ live_prediction.pm25_prediction_source }}</small></div>
+    <div class="kpi mini"><span>Reference AQI</span><strong>{{ live_prediction.api_aqi or "—" }}</strong></div>
+    <div class="kpi mini"><span>Predicted AQI group</span><strong>{{ live_prediction.predicted_aqi or "—" }}</strong><small>{{ live_prediction.aqi_prediction_source }}</small></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="section-title">
+    <div>
+      <h2>Prediction history</h2>
+      <p>Saved observations with model predictions.</p>
+    </div>
+  </div>
+  <div class="table-wrap wide">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>City</th>
+          <th>Actual PM2.5</th>
+          <th>Predicted PM2.5</th>
+          <th>PM2.5 source</th>
+          <th>Actual AQI</th>
+          <th>Predicted AQI group</th>
+          <th>AQI source</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.collected_at }}</td>
+          <td><strong>{{ row.city }}</strong></td>
+          <td>{{ row.pm2_5|fmt }}</td>
+          <td>{{ row.predicted_pm25|fmt }}</td>
+          <td><span class="pill muted-pill">{{ row.pm25_prediction_source }}</span></td>
+          <td>{{ row.api_aqi or "—" }}</td>
+          <td>{{ row.predicted_aqi or "—" }}</td>
+          <td><span class="pill muted-pill">{{ row.aqi_prediction_source }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty-cell">No prediction records yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

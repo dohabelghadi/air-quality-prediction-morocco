@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set title = "AirSense MA — Welcome" %}
+{% block page_title %}Moroccan Air Quality Intelligence{% endblock %}
+
+{% block content %}
+<section class="hero-grid">
+  <div class="hero-copy card elevated">
+    <span class="badge">{{ "Offline demonstration" if mode == "demo" else "Live OpenWeather + local ML models" }}</span>
+    <h2>Predict, monitor, and explain air quality in Moroccan cities.</h2>
+    <p>
+      This application supports a fictional offline demo or live OpenWeather input with locally trained PM2.5 and grouped AQI models. It provides dashboards, prediction tables, and statistics
+      for a complete project demonstration.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('register') }}">Create account</a>
+      <a class="btn btn-ghost" href="{{ url_for('login') }}">Login</a>
+    </div>
+  </div>
+  <div class="hero-visual card elevated">
+    <img src="{{ url_for('static', filename='img/hero_air_quality.svg') }}" alt="Air quality hero">
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="card feature-card">
+    <h3>Live collection</h3>
+    <p>Collect current weather and pollutant concentrations from OpenWeather for Moroccan cities.</p>
+  </article>
+  <article class="card feature-card">
+    <h3>Model predictions</h3>
+    <p>Estimate PM2.5 and grouped AQI from same-time features.</p>
+  </article>
+  <article class="card feature-card">
+    <h3>Statistics</h3>
+    <p>Track prediction quality, city distributions, and historical observations in a local database.</p>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,2 @@
+selected_feature_set,selected_model,train_mae,train_rmse,train_median_ae,train_r2,train_mape_percent,test_mae,test_rmse,test_median_ae,test_r2,test_mape_percent
+pollutant_assisted,Stacking,0.1748463027164255,0.22784666690692396,0.1431593800336537,0.997457686427205,1.9524828538218024,0.5207746189897455,0.7589174112797442,0.32867710794235894,0.9720902451531085,5.426350581893406

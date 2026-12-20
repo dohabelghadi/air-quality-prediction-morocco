@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% set title = "About — AirSense MA" %}
+{% block page_title %}About the Project{% endblock %}
+
+{% block content %}
+<section class="card elevated">
+  <span class="badge">Master BDSI</span>
+  <h2>Air Quality Prediction for Moroccan Cities</h2>
+  <p>
+    This web application is an operational layer built on top of the data evaluation notebooks.
+    It demonstrates same-time estimates using fictional samples by default or authorized OpenWeather data in explicitly configured live mode.
+  </p>
+
+  <div class="info-grid">
+    <div>
+      <h3>Student</h3>
+      <p>Doha Belghadi</p>
+    </div>
+    <div>
+      <h3>Program</h3>
+      <p>Master BDSI: Big Data & Intelligent Systems</p>
+    </div>
+    <div>
+      <h3>Tasks</h3>
+      <p>PM2.5 regression, AQI classification, centralized learning, federated learning, and web deployment.</p>
+    </div>
+  </div>
+</section>
+
+<section class="feature-grid">
+  <article class="card feature-card">
+    <h3>Data collection</h3>
+    <p>Current meteorological and pollutant data are fetched from OpenWeather and stored locally.</p>
+  </article>
+  <article class="card feature-card">
+    <h3>Prediction</h3>
+    <p>The application prepares the same features used during training and sends them to the saved model.</p>
+  </article>
+  <article class="card feature-card">
+    <h3>Evaluation</h3>
+    <p>Saved observations are used to compute statistics such as MAE, RMSE, R² and AQI group accuracy.</p>
+  </article>
+</section>
+{% endblock %}

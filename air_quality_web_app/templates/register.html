@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set title = "Register — AirSense MA" %}
+{% block page_title %}Create account{% endblock %}
+
+{% block content %}
+<section class="auth-wrap">
+  <form class="card auth-card" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <span class="badge">New user</span>
+    <h2>Create your account</h2>
+    <p>Use this account to protect the dashboard and prediction pages.</p>
+
+    <label>Full name</label>
+    <input type="text" name="full_name" placeholder="Your name" required>
+
+    <label>Email</label>
+    <input type="email" name="email" placeholder="example@email.com" required>
+
+    <label>Password</label>
+    <input type="password" name="password" placeholder="At least 8 characters" required>
+
+    <label>Confirm password</label>
+    <input type="password" name="confirm_password" placeholder="Repeat password" required>
+
+    <button class="btn btn-primary full" type="submit">Sign up</button>
+    <p class="muted center">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+  </form>
+</section>
+{% endblock %}

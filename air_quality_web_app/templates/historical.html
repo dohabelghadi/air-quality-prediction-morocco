@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% set title = "Historical Data — AirSense MA" %}
+{% block page_title %}Historical Data{% endblock %}
+{% block content %}
+{% if error %}
+<div class="notice"><strong>Historical dataset unavailable.</strong> {{ error }}</div>
+<p>Check the authorized CSV at <code>data/raw/openweather_air_quality.csv</code>. Remove or repair an invalid file to use the bundled aggregate instead.</p>
+{% else %}
+<section class="history-intro card">
+  <div>
+    <span class="history-label">Collected data · {{ "Local source CSV" if detailed else "Bundled aggregate" }}</span>
+    <h2>{{ "{:,}".format(total.observations) }} observations across {{ total.cities }} Moroccan cities</h2>
+    <p>{{ first_day }} – {{ last_day }} UTC · OpenWeather weather and air pollution collection. This view is separate from live and synthetic demo observations.</p>
+  </div>
+  <div class="history-source">
+    {% if detailed %}
+      <strong>Detailed records available</strong><small>Original local CSV, read-only</small>
+    {% else %}
+      <strong>Original study aggregates</strong><small>Place your authorized CSV in <code>data/raw/openweather_air_quality.csv</code> to browse individual rows.</small>
+    {% endif %}
+  </div>
+</section>
+<form class="card history-filters" method="get">
+  <label>City<select name="city"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if city==c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></label>
+  <label>From (UTC)<input type="date" name="start" value="{{ start }}" min="{{ first_day }}" max="{{ last_day }}" required></label>
+  <label>To (UTC)<input type="date" name="end" value="{{ end }}" min="{{ first_day }}" max="{{ last_day }}" required></label>
+  <button class="btn btn-primary" type="submit">Apply filters</button>
+  <a href="{{ url_for('historical') }}" class="btn btn-ghost">Reset</a>
+</form>
+<section class="kpi-grid">
+  <article class="kpi card"><span>Observations</span><strong>{{ "{:,}".format(summary.observations) }}</strong><small>{{ summary.cities }} cities · {{ summary.days }} observed dates</small></article>
+  <article class="kpi card"><span>Mean PM2.5</span><strong>{{ summary.pm25|fmt }}</strong><small>µg/m³ · Weighted by observations</small></article>
+  <article class="kpi card"><span>Mean PM10</span><strong>{{ summary.pm10|fmt }}</strong><small>µg/m³ · Weighted by observations</small></article>
+  <article class="kpi card"><span>Mean temperature</span><strong>{{ summary.temperature|fmt }}</strong><small>°C · Weighted by observations</small></article>
+</section>
+{% if summary.observations %}
+<section class="card history-panel">
+  <div class="section-title"><div><h2>Daily pollution trends</h2><p>Daily means from available UTC observations. Missing dates are not imputed.</p></div><div class="history-legend"><span><i class="teal-dot"></i> PM2.5</span><span><i class="blue-dot"></i> PM10</span></div></div>
+  <div class="historical-chart" data-history-chart data-labels='{{ daily|map(attribute="label")|list|tojson }}' data-pm25='{{ daily|map(attribute="pm2_5")|list|tojson }}' data-pm10='{{ daily|map(attribute="pm10")|list|tojson }}' role="img" aria-label="Daily PM2.5 and PM10 means in micrograms per cubic metre"></div>
+</section>
+<section class="grid-2">
+  <article class="card"><h2>Mean PM2.5 by city</h2><p>µg/m³ across the selected dates.</p><canvas data-chart="bar" data-labels='{{ city_stats|map(attribute="label")|list|tojson }}' data-values='{{ city_stats|map(attribute="pm2_5")|list|tojson }}'></canvas></article>
+  <article class="card"><h2>OpenWeather AQI distribution</h2><p>Original five-class reference, not a model estimate.</p>
+  <div class="history-aqi">{% for count in summary.aqi %}<div><span>AQI {{ loop.index }}</span><div><i style="width: {{ 100*count/summary.observations }}%"></i></div><strong>{{ "{:,}".format(count) }}</strong><span>{{ "%.1f"|format(100*count/summary.observations) }}%</span></div>{% endfor %}</div></article>
+</section>
+<section class="card">
+  <div class="section-title"><div><h2>City summary</h2><p>Average measurements and observed record counts for the selection.</p></div></div>
+  <div class="table-wrap"><table><thead><tr><th>City</th><th>Records</th><th>PM2.5 µg/m³</th><th>PM10 µg/m³</th><th>O₃ µg/m³</th><th>NO₂ µg/m³</th><th>Temperature °C</th></tr></thead><tbody>{% for r in city_stats %}<tr><td><strong>{{ r.label }}</strong></td><td>{{ r.observations }}</td><td>{{ r.pm2_5|fmt }}</td><td>{{ r.pm10|fmt }}</td><td>{{ r.o3|fmt }}</td><td>{{ r.no2|fmt }}</td><td>{{ r.temperature|fmt }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% if detailed %}
+<section class="card">
+  <h2>Detailed historical observations</h2><p>Latest {{ details|length }} records in the filtered local CSV · original reference values only.</p>
+  <div class="table-wrap"><table><thead><tr><th>Time (UTC)</th><th>City</th><th>Temp °C</th><th>PM2.5</th><th>PM10</th><th>O₃</th><th>NO₂</th><th>AQI</th></tr></thead><tbody>{% for r in details %}<tr><td>{{ r.timestamp_slot_utc }}</td><td>{{ r.city }}</td><td>{{ r.temperature|fmt }}</td><td>{{ r.pm2_5|fmt }}</td><td>{{ r.pm10|fmt }}</td><td>{{ r.o3|fmt }}</td><td>{{ r.no2|fmt }}</td><td>{{ r.aqi }}</td></tr>{% endfor %}</tbody></table></div>
+</section>
+{% else %}
+<section class="card"><h2>Daily summaries</h2><p>One row per observed UTC day for the selection. Detailed provider records are not included in the public repository.</p><div class="table-wrap"><table><thead><tr><th>Date (UTC)</th><th>Records</th><th>PM2.5 µg/m³</th><th>PM10 µg/m³</th></tr></thead><tbody>{% for r in daily %}<tr><td>{{ r.label }}</td><td>{{ r.observations }}</td><td>{{ r.pm2_5|fmt }}</td><td>{{ r.pm10|fmt }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% else %}
+<section class="card"><h2>No observations in this selection</h2><p>Choose a different date range or city.</p></section>
+{% endif %}
+<section class="card historical-evaluation">
+  <h2>Verified study results</h2><p>Fixed chronological test set (1,220 observations) from the original 6,020-record collection. These are saved experiment results, independent of the filters above; not live predictions.</p>
+  <div class="table-wrap"><table><thead><tr><th>Task</th><th>Centralized</th><th>Flower FedAvg</th></tr></thead><tbody><tr><td>PM2.5 (R²)</td><td>0.813</td><td>0.684</td></tr><tr><td>Grouped AQI (macro F1)</td><td>0.992</td><td>0.658</td></tr></tbody></table></div>
+  <p>Same-time estimation, not future forecasting. Model families differ; AQI is derived from pollutant information.</p>
+</section>
+{% endif %}
+{% endblock %}

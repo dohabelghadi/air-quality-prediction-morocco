@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set title = "Dashboard — AirSense MA" %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="card history-intro">
+  <div><span class="history-label">Original collected-data study</span><h2>Explore 6,020 historical observations</h2><p>Real OpenWeather collection · 10 Moroccan cities · 24 May–21 June 2026 UTC.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('historical') }}">Open Historical Data</a>
+</section>
+<section class="kpi-grid">
+  <article class="kpi card">
+    <span>Total observations</span>
+    <strong>{{ total_obs }}</strong>
+    <small>Saved in local SQLite database</small>
+  </article>
+  <article class="kpi card">
+    <span>Average PM2.5</span>
+    <strong>{{ avg_pm25|fmt }}</strong>
+    <small>Based on collected records</small>
+  </article>
+  <article class="kpi card">
+    <span>Average AQI class</span>
+    <strong>{{ avg_aqi|fmt }}</strong>
+    <small>Reference class in current mode</small>
+  </article>
+  <article class="kpi card">
+    <span>Model status</span>
+    <strong>{{ "Ready" if model_status.pm25_available or model_status.aqi_available else "Missing" }}</strong>
+    <small>Copy joblib files into models/</small>
+  </article>
+</section>
+
+<section class="grid-2">
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>City PM2.5 overview</h2>
+        <p>Average PM2.5 by city from saved observations.</p>
+      </div>
+    </div>
+    {% if city_stats %}
+      <canvas
+        class="chart"
+        data-chart="bar"
+        data-labels='{{ city_stats|map(attribute="city")|list|tojson }}'
+        data-values='{{ city_stats|map(attribute="avg_pm25")|list|tojson }}'
+        data-title="Average PM2.5">
+      </canvas>
+    {% else %}
+      <div class="empty-state">No saved data yet. Click “{{ "Collect fictional sample" if mode == "demo" else "Collect OpenWeather data" }}”.</div>
+    {% endif %}
+  </article>
+
+  <article class="card">
+    <div class="section-title">
+      <div>
+        <h2>System readiness</h2>
+        <p>API and model availability.</p>
+      </div>
+    </div>
+    <div class="status-list">
+      <div><span>OpenWeather API (live only)</span><strong class="{{ 'ok' if api_configured else 'bad' }}">{{ "Configured" if api_configured else "Missing" }}</strong></div>
+      <div><span>PM2.5 model</span><strong class="{{ 'ok' if model_status.pm25_available else 'warn' }}">{{ model_status.pm25_model_path or "Not found" }}</strong></div>
+      <div><span>AQI model</span><strong class="{{ 'ok' if model_status.aqi_available else 'warn' }}">{{ model_status.aqi_model_path or "Not found" }}</strong></div>
+      <div><span>Latest update</span><strong>{{ latest_time or "No data yet" }}</strong></div>
+    </div>
+  </article>
+</section>
+
+<section class="card">
+  <div class="section-title">
+    <div>
+      <h2>Latest observations</h2>
+      <p>Most recent records from the selected data mode.</p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('live_data') }}">Open live data</a>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>City</th>
+          <th>Temp</th>
+          <th>PM2.5</th>
+          <th>PM10</th>
+          <th>O3</th>
+          <th>API AQI</th>
+          <th>Pred. PM2.5</th>
+          <th>Pred. AQI group</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><strong>{{ row.city }}</strong><small>{{ row.weather_description }}</small></td>
+          <td>{{ row.temperature|fmt }} °C</td>
+          <td>{{ row.pm2_5|fmt }}</td>
+          <td>{{ row.pm10|fmt }}</td>
+          <td>{{ row.o3|fmt }}</td>
+          <td><span class="pill">AQI {{ row.api_aqi or "—" }}</span></td>
+          <td>{{ row.predicted_pm25|fmt }}</td>
+          <td>{{ row.predicted_aqi or "—" }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty-cell">No observations yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
